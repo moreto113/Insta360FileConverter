@@ -6,10 +6,28 @@ if (-not [string]::IsNullOrEmpty($directory))
         $files = Get-ChildItem -Path $directory -File
 
         foreach ($file in $files){
-            $newFileName = "$($file.BaseName).mp4"
-            $newFilePath = Join-Path -Path $directory -ChildPath $newFileName
-            Rename-Item -Path $file.FullName -NewName $newFilePath -Force
-            Write-Host "Renamed '$($file.Name)' to '$newFileName'."
+        $newExtension = $null
+        switch ($file.Extension) {
+                ".insv" {
+                    $newExtension = ".mp4"
+                }
+                ".lrv" {
+                    $newExtension = ".mp4"
+                }
+                ".insp" {
+                    $newExtension = ".png"
+                }
+                default {
+                    Write-Host "Skipping '$($file.Name)' because it's not a supported Insta360 file type."
+                }
+            }
+
+            if ($newExtension){
+                $newFile = "$($file.BaseName)$newExtension"
+
+                Rename-Item -Path $file.FullName -NewName $newFile -Force
+                Write-Host "Renamed '$($file.Name)' to '$newFile'."
+            }
         }
         Write-Host "Finished renaming all files in '$directory'."
     } else {
